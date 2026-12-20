@@ -1,0 +1,31 @@
+# Strict whitelist: track ONLY the «Мера опасности» calculator sources, CSV, README, and build scripts.
+# All PDFs (~1.9 GB), session audio, book JSON dumps, APKs, and generated HTML/ZIP are ignored.
+*
+!.gitignore
+!.gitattributes
+
+!tmp/
+tmp/*
+!tmp/build_release.mjs
+!tmp/assemble_encounter.py
+!tmp/check_encounter_markup.py
+!tmp/stage_encounter_release.py
+!tmp/encounter_sources/
+
+tmp/encounter_sources/*
+!tmp/encounter_sources/*.js
+!tmp/encounter_sources/*.cjs
+!tmp/encounter_sources/*.css
+!tmp/encounter_sources/*.html
+!tmp/encounter_sources/curio-properties.json
+!tmp/encounter_sources/traps-data.json
+!tmp/encounter_sources/conditions-data.json
+!tmp/encounter_sources/treasure-catalog.json
+!tmp/encounter_sources/coverage.json
+
+!Актуальное/
+Актуальное/*
+!Актуальное/14 — Калькулятор боёв/
+Актуальное/14 — Калькулятор боёв/*
+!Актуальное/14 — Калькулятор боёв/monsters.csv
+!Актуальное/14 — Калькулятор боёв/README.txt

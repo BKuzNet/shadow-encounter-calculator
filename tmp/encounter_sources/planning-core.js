@@ -1,0 +1,11 @@
+const DEFAULT_WAVES=[{id:'wave-1',name:'Основная группа',trigger:'Начало сцены'}];
+function normalizeWaves(s){
+ const waves=Array.isArray(s.waves)&&s.waves.length?s.waves.map(w=>({...w})):DEFAULT_WAVES.map(w=>({...w}));
+ const ids=new Set(waves.map(w=>w.id));return {waveMode:waves.length>1||s.waveMode==='waves'?'waves':'single',waves,activeWave:ids.has(s.activeWave)?s.activeWave:waves[0].id,enemies:s.enemies.map(e=>({...e,monster:Object.fromEntries(Object.entries(e.monster).filter(([k])=>!['темы','окружение','разметка'].includes(k))),waveId:ids.has(e.waveId)?e.waveId:waves[0].id}))};
+}
+function validWaves(s){if(s.waveMode!==undefined&&!['single','waves'].includes(s.waveMode))return false;if(s.waveMode==='single'&&s.waves?.length>1)return false;if(s.waves===undefined)return true;if(!Array.isArray(s.waves)||!s.waves.length||s.waves.length>12)return false;const ids=new Set();for(const w of s.waves){if(!w||typeof w.id!=='string'||!/^wave-[a-z0-9-]{1,50}$/.test(w.id)||ids.has(w.id)||typeof w.name!=='string'||w.name.length>100||typeof w.trigger!=='string'||w.trigger.length>500)return false;ids.add(w.id);}return typeof s.activeWave==='string'&&ids.has(s.activeWave)&&s.enemies.every(e=>typeof e.waveId==='string'&&ids.has(e.waveId));}
+function compositionKey(enemies){return JSON.stringify(enemies.map(e=>[e.monster.id,e.count]).sort((a,b)=>a[0].localeCompare(b[0])));}
+function generateVariants(pool,budget,limit,scenario,locked=[],desired=3,random=Math.random){const variants=[],seen=new Set();let message='';for(let n=0;n<Math.min(25,desired*5);n++){const r=generateScenario(pool,budget,limit,scenario,locked,random);if(!r.ok){message=r.message;break;}const key=compositionKey(r.enemies);if(!seen.has(key)){seen.add(key);variants.push(r);}if(variants.length>=desired)break;}return {variants,message};}
+function waveAnalysis(s){return normalizeWaves(s).waves.map(w=>{const enemies=normalizeWaves(s).enemies.filter(e=>e.waveId===w.id);return {...w,enemies,rating:rate(enemies,s.party,s.profile)};});}
+function briefText(text,max=330){const s=String(text||'').replace(/\s+/g,' ').trim();return s.length>max?s.slice(0,max-1)+'…':s;}
+if(typeof module!=='undefined')Object.assign(module.exports,{normalizeWaves,validWaves,compositionKey,generateVariants,waveAnalysis,briefText});

@@ -1,0 +1,10 @@
+function monsterStatsHTML(m,includeCost=true){
+ if($('showMonsterStats').checked===false)return '';
+ const value=key=>m[key]===undefined||m[key]===null||m[key]===''?'—':String(m[key]);
+ const cell=(key,label,short=false)=>{const raw=value(key),shown=short&&/^\d+(?:[.,]\d+)?\s*\(/.test(raw)?raw.match(/^\d+(?:[.,]\d+)?/)[0]:raw;return '<span class="monster-stat" title="'+esc(label+': '+raw)+'"><span>'+esc(label)+'</span><b>'+esc(shown)+'</b></span>';};
+ return '<div class="monster-stats" role="group" aria-label="Характеристики одного существа: '+esc(m.название)+'"><div class="monster-stats-main">'+(includeCost?cell('сложность','Сложность'):'')+cell('защита','Защита',true)+cell('здоровье','Здоровье')+'</div><div class="monster-stats-attributes">'+cell('сила','Сила')+cell('ловкость','Ловкость')+cell('интеллект','Интеллект')+cell('воля','Воля')+'</div><div class="monster-stats-movement"><span>Размер <b>'+esc(value('размер'))+'</b></span><span>Скорость <b>'+esc(value('скорость'))+'</b></span></div></div>';
+}
+try{const saved=localStorage.getItem(KEY+'-stats');if(saved!==null)$('showMonsterStats').checked=saved!=='hidden';}catch{}
+$('showMonsterStats').onchange=()=>{try{localStorage.setItem(KEY+'-stats',$('showMonsterStats').checked?'shown':'hidden');}catch{}renderAll();renderCatalog();renderOffers();};
+const beforeStatsOffers=renderOffers;renderOffers=function(){beforeStatsOffers();if($('showMonsterStats').checked===false)return;for(const [i,v] of offers.entries()){const marker='<button class="small primary" data-apply-offer="'+i+'">',details='<details class="offer-stat-details"><summary>Характеристики существ</summary>'+v.enemies.map(e=>'<div class="offer-stat-entry"><b>'+esc(e.monster.название)+'</b> × '+e.count+monsterStatsHTML(e.monster)+'</div>').join('')+'</details>';const position=$('offers').innerHTML.indexOf(marker);if(position!==-1){const html=$('offers').innerHTML,tools=html.lastIndexOf('<div class="tools">',position);$('offers').innerHTML=html.slice(0,tools)+details+html.slice(tools);}}};
+renderAll();renderCatalog();renderOffers();
