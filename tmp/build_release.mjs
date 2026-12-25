@@ -28,7 +28,7 @@ const itemsJs = read(path.join(src, 'items.js'))
   .replace('__CURIO_PROPERTIES__', () => read(path.join(src, 'curio-properties.json')));
 
 const cssBundle = [
-  'extra.css', 'planning.css', 'advanced.css', 'ux.css', 'choices.css', 'workflow.css', 'v34.css'
+  'extra.css', 'planning.css', 'advanced.css', 'ux.css', 'choices.css', 'workflow.css', 'v34.css', 'v37.css'
 ].map(f => read(path.join(src, f))).join('\n');
 
 let html = template;
@@ -43,6 +43,7 @@ replaceOnce('__CORE__', core);
 replaceOnce('__V34_CORE__', v34Core);
 replaceOnce('__V35_CORE__', v35Core);
 replaceOnce('__V36_CORE__', read(path.join(src, 'v36-core.js')));
+replaceOnce('__V37_CORE__', read(path.join(src, 'v37-core.js')));
 replaceOnce('__GUIDE_DATA__', read(path.join(src, 'guide-data.js')));
 replaceOnce('__UI__', read(path.join(src, 'app-ui.js')));
 replaceOnce('__EXTRA__', read(path.join(src, 'app-extra.js')));
@@ -60,6 +61,7 @@ replaceOnce('__GOBLIN_CITY__', read(path.join(src, 'goblin-city.js')));
 replaceOnce('__V34_UI__', read(path.join(src, 'v34-ui.js')));
 replaceOnce('__V35_UI__', read(path.join(src, 'v35-ui.js')));
 replaceOnce('__V36_UI__', read(path.join(src, 'v36-ui.js')));
+replaceOnce('__V37_UI__', read(path.join(src, 'v37-ui.js')));
 replaceOnce('__GUIDE_UI__', read(path.join(src, 'guide-ui.js')));
 replaceOnce('</style>', cssBundle + '</style>');
 
@@ -120,7 +122,7 @@ function checkMarkup(doc) {
   assert.ok((parents.targetRadios || []).includes('groupPanel'));
   assert.ok(!(parents.targetRadios || []).includes('generatorPanel'));
   assert.ok((parents.sourceChoiceList || []).includes('catalogFilters'));
-  assert.ok(doc.includes('версия 3.6'), 'Expected version 3.6 marker in HTML');
+  assert.ok(doc.includes('версия 3.7'), 'Expected version 3.7 marker in HTML');
 }
 
 checkMarkup(html);

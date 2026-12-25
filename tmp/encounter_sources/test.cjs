@@ -56,7 +56,7 @@ check('Stale variants cannot overwrite an edited selection context',()=>{el('gen
 check('Comparison stores independent full snapshots and warns for differing groups',()=>{el('compareA').onclick();run('state.party=[{rank:"expert",count:5}]');el('compareB').onclick();assert.equal(run('state.comparison[0].party[0].rank'),'novice');assert.equal(run('state.comparison[1].party[0].rank'),'expert');assert.ok(el('compareNote').textContent.includes('различаются'));assert.equal(run('validateBackup({format:"shadow-encounters",version:1,state:clone(state),csv:initialCSV}).newState.comparison[0].waves.length'),2);});
 check('Saved scenes preserve named waves and reinforcement conditions',()=>{run('state.waves[1].name="Подкрепление";state.waves[1].trigger="Прибудут на шум";save("battle");');assert.equal(run('state.saved[0].data.waves[1].trigger'),'Прибудут на шум');run('restoreSnapshot(state.saved[0].data)');assert.equal(run('state.waves[1].name'),'Подкрепление');});
 check('Removing a wave preserves enemies by moving them to another wave',()=>{const before=run('state.enemies.reduce((n,e)=>n+e.count,0)');el('removeWave').onclick();assert.equal(run('state.waves.length'),1);assert.equal(run('state.enemies.reduce((n,e)=>n+e.count,0)'),before);assert.ok(run('validSnapshot(snapshot())'));});
-check('Print sheet includes quantities stats sources and escaped text',()=>{run('state.name="<img src=x onerror=bad()>";state.notes="Заметки"');el('print').onclick();const p=el('printSheet').innerHTML;assert.ok(p.includes('&lt;img'));assert.ok(!p.includes('<img'));assert.ok(p.includes('Действия:'));assert.ok(p.includes('Сила '));assert.ok(p.includes('PDF '));assert.ok(p.includes('Сокращённая памятка'));assert.ok(html.includes('@page{size:A4'));assert.ok(html.includes('body>main'));});
+check('Print sheet includes quantities stats sources and escaped text',()=>{run('state.name="<img src=x onerror=bad()>";state.notes="Заметки"');el('print').onclick();const p=el('printSheet').innerHTML;assert.ok(p.includes('&lt;img'));assert.ok(!p.includes('<img'));assert.ok(p.includes('Действия:'));assert.ok(p.includes('Сила '));assert.ok(p.includes('PDF '));assert.ok(p.includes('памятка'));assert.ok(html.includes('@page{size:A4'));assert.ok(html.includes('body>main'));});
 check('Removed editorial feature is absent from interface and database',()=>{assert.ok(!/themeFilter|environmentFilter|editorial-tags|editorialTags|themeTags|environmentTags/.test(html));assert.ok(db.every(m=>!Object.hasOwn(m,'темы')&&!Object.hasOwn(m,'окружение')&&!Object.hasOwn(m,'разметка')));});
 check('Earlier CSV and saved scenes discard obsolete fields but preserve monsters',()=>{const rows=csvParse('id;название;сложность;темы;окружение;разметка\nx;Test;1;Нежить;Лес;Предположение');assert.equal(rows[0].название,'Test');assert.equal(Object.hasOwn(rows[0],'окружение'),false);assert.ok(!csvWrite([{...rows[0],темы:'Нежить'}]).includes('темы'));assert.equal(run('Object.hasOwn(normalizeWaves({enemies:[{monster:{id:"old",название:"Old",сложность:1,темы:"Нежить",окружение:"Лес",разметка:"Предположение"},count:1}]}).enemies[0].monster,"окружение")'),false);});
 function resetAdvanced(){for(const id of ['search','sourceFilter','typeFilter','riskFilter','minCost','maxCost'])el(id).value='';run('db=csvParse(initialCSV);state=planningState({profile:"secrets",party:[{rank:"novice",count:4}],enemies:[{monster:clone(db.find(m=>m.название==="Гоблин-рядовой")),count:2,locked:false}],name:"Пробная сцена",notes:"",saved:[]});renderAll();state.history=[];state.redo=[];historyBaseline=workspaceData();beforeAdvancedPersist();');}
@@ -469,6 +469,76 @@ check('Embedded FAQ and conditions search filter accurately and open contextuall
   assert.equal(el('guideTabConditions').hidden,false);
   assert.match(el('conditionsRefList').innerHTML,/Оглушенный/);
   el('closeHelp').onclick();
+});
+check('CSV bleed cleanup removed stray next-card titles from actions and full statblock',()=>{
+  const z=db.find(m=>m.название==='Зомби');
+  assert.ok(z);
+  assert.ok(!/Незримый/i.test(z.действия),'Stray next-card title leaked into actions');
+  assert.ok(!/Незримый/i.test(z.полный_статблок),'Stray next-card title leaked into full statblock');
+  assert.equal(z.описание,'');
+  const mork=db.find(m=>m.название==='Моркус доркус');
+  assert.ok(mork && mork.описание==='');
+});
+check('Statblock entry splitter separates distinct attacks and abilities onto individual lines',()=>{
+  const z=db.find(m=>m.название==='Зомби');
+  const zActs=run('splitStatblockEntries('+JSON.stringify(z.действия)+')');
+  assert.equal(zActs.length,2);
+  assert.match(zActs[0].title,/Ближняя атака/);
+  assert.equal(zActs[1].title,'Укус');
+  const hosp=db.find(m=>m.название==='Госпитальер');
+  const hActs=run('splitStatblockEntries('+JSON.stringify(hosp.действия)+')');
+  assert.equal(hActs.length,2);
+  assert.match(hActs[1].title,/Исцелить раненого/);
+  const agent=db.find(m=>m.название==='Агент акреона' && m.действия.includes('Пистолет'));
+  const aActs=run('splitStatblockEntries('+JSON.stringify(agent.действия)+')');
+  assert.equal(aActs.length,4);
+  assert.match(aActs[1].title,/Дальняя атака/);
+});
+check('Editable print preview opens with line-broken attacks, supports switching modes and preserving user edits',()=>{
+  run('state.enemies=[];add(db.find(m=>m.название==="Зомби"));renderAll();');
+  el('print').onclick();
+  assert.equal(el('printPreviewDialog').open,true);
+  assert.match(el('printPreviewCanvas').innerHTML,/print-entry.*Ближняя атака/s);
+  assert.match(el('printPreviewCanvas').innerHTML,/print-entry.*Укус/s);
+  el('printPreviewCanvas').innerHTML+='<p>Своя пометка ведущего</p>';
+  el('ppDoPrint').onclick();
+  assert.equal(el('printPreviewDialog').open,false);
+  assert.ok(el('printSheet').innerHTML.includes('Своя пометка ведущего'));
+  el('printScreenTable').onclick();
+  assert.equal(el('printPreviewDialog').open,true);
+  assert.match(el('printPreviewCanvas').innerHTML,/screen-table/);
+  el('ppTabCards').onclick();
+  assert.match(el('printPreviewCanvas').innerHTML,/print-cut-card/);
+  el('closePrintPreview').onclick();
+});
+check('Bestiary list includes expandable abilities accordion with monster traits and actions',()=>{
+  for(const id of ['search','sourceFilter','typeFilter','riskFilter','biomeFilter','roleFilter','minCost','maxCost'])el(id).value='';
+  el('search').value='Гигантская лягушка';
+  run('visible=12;renderCatalog();');
+  const frog=db.find(m=>m.название==='Гигантская лягушка');
+  assert.ok(frog);
+  assert.match(run('monsterAbilitiesBadgeText(db.find(m=>m.название==="Гигантская лягушка"))'),/2 действия/);
+  assert.match(run('monsterStatblockSectionsHTML(db.find(m=>m.название==="Гигантская лягушка"),{interactive:true,compact:true})'),/Липкий язык/);
+  assert.match(run('monsterStatblockSectionsHTML(db.find(m=>m.название==="Гигантская лягушка"),{interactive:true,compact:true})'),/Большой прыжок/);
+});
+check('Compendium tab filters, sorts, displays full statblock, and adds monsters directly to scene',()=>{
+  run('showWorkflow("compendium");');
+  assert.equal(run('workflowView'),'compendium');
+  assert.equal(el('stepCompendium').hidden,false);
+  assert.equal(el('compNavCount').textContent,String(db.length));
+  el('compSearch').value='Гигантская лягушка';
+  el('compSearch').dispatchEvent?.({type:'input'});
+  const filteredComp=run('filterCompendiumList(db,{query:"Гигантская лягушка"})');
+  assert.equal(filteredComp.length,1);
+  run('openInCompendium('+JSON.stringify(filteredComp[0].id)+')');
+  assert.match(el('compDetail').innerHTML,/Гигантская лягушка/);
+  assert.match(el('compDetail').innerHTML,/Липкий язык/);
+  assert.match(el('compDetail').innerHTML,/Большой прыжок/);
+  const beforeEnemies=run('state.enemies.reduce((s,e)=>s+e.count,0)');
+  el('compDetail').onclick({target:{closest:sel=>sel==='[data-comp-act]'?{dataset:{compAct:'add'}}:null}});
+  assert.equal(run('state.enemies.reduce((s,e)=>s+e.count,0)'),beforeEnemies+1);
+  const sortedHp=run('filterCompendiumList(db,{sort:"hp-desc"})');
+  assert.ok(parseInt(sortedHp[0].здоровье,10)>=parseInt(sortedHp[1].здоровье,10));
 });
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});

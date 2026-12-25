@@ -9,10 +9,12 @@ html=html.replace('__WORKFLOW_UI__',(src/'workflow-ui.js').read_text(encoding='u
 html=html.replace('__V34_CORE__',(src/'v34-core.js').read_text(encoding='utf-8').replace('__TRAPS_DATA__',(src/'traps-data.json').read_text(encoding='utf-8')))
 html=html.replace('__V35_CORE__',(src/'v35-core.js').read_text(encoding='utf-8').replace('__CONDITIONS_DATA__',(src/'conditions-data.json').read_text(encoding='utf-8')).replace('__TREASURE_CATALOG__',(src/'treasure-catalog.json').read_text(encoding='utf-8')))
 html=html.replace('__V36_CORE__',(src/'v36-core.js').read_text(encoding='utf-8'))
+html=html.replace('__V37_CORE__',(src/'v37-core.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_DATA__',(src/'guide-data.js').read_text(encoding='utf-8'))
 html=html.replace('__V34_UI__',(src/'v34-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V35_UI__',(src/'v35-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V36_UI__',(src/'v36-ui.js').read_text(encoding='utf-8'))
+html=html.replace('__V37_UI__',(src/'v37-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_UI__',(src/'guide-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__ITEMS_UI__',(src/'items.js').read_text(encoding='utf-8').replace('__CURIO_PROPERTIES__',(src/'curio-properties.json').read_text(encoding='utf-8')))
 html=html.replace('__GOBLIN_CITY__',(src/'goblin-city.js').read_text(encoding='utf8'))
@@ -20,12 +22,19 @@ html=html.replace('__SUPPLEMENTS__',(src/'supplements.js').read_text(encoding='u
 html=html.replace('__STATS_UI__',(src/'stats-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__COHESION_UI__',(src/'cohesion-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__SCENE_MODE__',(src/'scene-mode.js').read_text(encoding='utf-8'))
-html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+'</style>',1)
+html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+(src/'v37.css').read_text(encoding='utf-8')+'</style>',1)
 (out/'encounter-calculator.html').write_text(html,encoding='utf-8')
 coverage=json.loads((src/'coverage.json').read_text(encoding='utf-8'))
 sources=[x for x in coverage['sources'] if x['статблоков']]
 readme='''МЕРА ОПАСНОСТИ — КАЛЬКУЛЯТОР БОЁВ
-Версия 3.6, 20 декабря 2026
+Версия 3.7, 25 декабря 2026
+
+ЧТО НОВОГО В ВЕРСИИ 3.7
+- Отдельный раздел «Компендиум» (469 существ): полноценный двухпанельный справочник чудовищ, доступный без создания сцены. Поиск по названиям, атакам и описаниям, быстрые пресеты по рангам (0–2 / 3–8 / 16+), фильтры по дескриптору, биому, тактической роли, книге и опасным способностям, сортировка (по алфавиту, сложности, здоровью, защите), полный статблок справа с кликабельными состояниями и кубиками, печать и копирование отдельной карточки, добавление в сцену в 1 клик.
+- Раскрывашка «Способности и действия» прямо в списке монстров бестиария (шаг 2 «Противники»): свойства, действия, реакции и описание теперь видны до добавления в сцену, с быстрым переходом в Компендиум и интерактивными кубиками/состояниями.
+- Перенос каждой атаки и способности на отдельную строку с жирным заголовком — в печатной памятке, карточках 2×2, Компендиуме, раскрывашке и карточке монстра (больше никакого сплошного текста).
+- Редактируемый предпросмотр перед печатью: перед выводом на принтер или в PDF открывается окно предпросмотра с возможностью прямо на экране подправить текст, переключить формат (Памятка / Таблица для ширмы / Карточки 2×2), включить полные тексты без сокращений или сохранить готовый .html файл.
+- Вычищены артефакты склейки из PDF в базе monsters.csv (включая прилипший хвост соседней карточки в конце блока действий и обрывки описания).
 
 ЧТО НОВОГО В ВЕРСИИ 3.6
 - Встроенная интерактивная инструкция («ⓘ Инструкция» в шапке + контекстные подсказки «? ...» на экранах): 6 живых кейсов с пошаговым маршрутом и кнопками перехода к нужному шагу, ЧаВо из 18 практических вопросов с живым поиском и фильтром по темам, 5 частых ошибок Мудреца, формулы расчёта и отдельный поиск по 18 состояниям.
