@@ -436,7 +436,7 @@ check('Scene Spark UI rolls, transfers into Scene Brief, and preserves notes',()
 check('1-page GM screen table print renders compact table with enemies, allies, traps, and brief',()=>{
   const screenHtml=run('printableScreenTable(planningSnapshot(state))');
   assert.match(screenHtml,/screen-table/);
-  assert.match(screenHtml,/Главная атака/);
+  assert.match(screenHtml,/Атаки, урон, криты/);
   assert.match(screenHtml,/Засада на мосту/);
   assert.match(screenHtml,/Союзник/);
 });
@@ -539,6 +539,50 @@ check('Compendium tab filters, sorts, displays full statblock, and adds monsters
   assert.equal(run('state.enemies.reduce((s,e)=>s+e.count,0)'),beforeEnemies+1);
   const sortedHp=run('filterCompendiumList(db,{sort:"hp-desc"})');
   assert.ok(parseInt(sortedHp[0].здоровье,10)>=parseInt(sortedHp[1].здоровье,10));
+});
+check('v3.8 GM Screen Table preserves ALL attacks, exact damage dice, crits, reactions, and attribute mods without truncation',()=>{
+  run('state.enemies=[];add(db.find(m=>m.название==="Зомби"));add(db.find(m=>m.название==="Агент акреона" && m.действия.includes("Пистолет")));renderAll();');
+  const htmlTbl=run('printableScreenTableV38(planningSnapshot(state),{compact:true})');
+  assert.match(htmlTbl,/2к6/);
+  assert.match(htmlTbl,/Крит:/);
+  assert.match(htmlTbl,/Укус/);
+  assert.match(htmlTbl,/3к6/);
+  assert.match(htmlTbl,/Пистолет/);
+  assert.match(htmlTbl,/4к6/);
+  assert.match(htmlTbl,/Выстрелить и рубануть/);
+  assert.match(htmlTbl,/Чернейшее пламя/);
+  assert.match(htmlTbl,/С\+2/);
+  el('printScreenTable').onclick();
+  assert.equal(el('ppLandscape').checked,true);
+  el('closePrintPreview').onclick();
+});
+check('v3.8 Monster Pocket Coins uses exact Menagerie p.16 formula (Difficulty+1d6-3 cp), auto-detects humanoids, and exports to print and Markdown',()=>{
+  const goblin=db.find(m=>m.название==='Гоблин-рядовой');
+  const frog=db.find(m=>m.название==='Гигантская лягушка');
+  assert.equal(run('likelyCarriesCoins('+JSON.stringify(goblin)+')'),true);
+  assert.equal(run('likelyCarriesCoins('+JSON.stringify(frog)+')'),false);
+  // Formula check: Diff 1 + roll 4 - 3 = 2 cp; Diff 1 + roll 1 - 3 = min 0 cp
+  const resLow=run('rollScenePocketCoins([{monster:'+JSON.stringify(goblin)+',count:2}],{mode:"book",roll:()=>1})');
+  assert.equal(resLow.totalCopper,0);
+  const resMid=run('rollScenePocketCoins([{monster:'+JSON.stringify(goblin)+',count:3}],{mode:"book",roll:()=>5})');
+  assert.equal(resMid.totalCopper,9); // 3 * (1 + 5 - 3) = 9 cp
+  assert.equal(resMid.totalText,'9 мм');
+  // High difficulty (>4): book mode = 0 with note; extended mode = (Diff + 1d6 - 3) sp
+  const highHumanoid={id:'h1',название:'Разбойник-главарь',сложность:8,дескрипторы:'человек'};
+  const bookHi=run('rollScenePocketCoins([{monster:'+JSON.stringify(highHumanoid)+',count:1}],{mode:"book",roll:()=>4})');
+  assert.equal(bookHi.totalCopper,0);
+  const extHi=run('rollScenePocketCoins([{monster:'+JSON.stringify(highHumanoid)+',count:1}],{mode:"extended",roll:()=>4})');
+  assert.equal(extHi.totalCopper,90); // (8 + 4 - 3) * 10 = 90 cp = 9 sp
+  // UI roll + attach + print & markdown output
+  run('state.enemies=[];add(db.find(m=>m.название==="Гоблин-рядовой"));state.enemies[0].count=4;renderAll();');
+  el('pocketLootMode').value='book';
+  el('rollPocketCoins').onclick();
+  el('attachPocketCoins').onclick();
+  assert.ok(run('state.pocketLoot && state.pocketLoot.rows.length===1'));
+  const printHtml=run('printableScene(planningSnapshot(state))');
+  assert.match(printHtml,/Добыча с тел/);
+  const mdText=run('sceneToMarkdown(planningSnapshot(state))');
+  assert.match(mdText,/Добыча с тел/);
 });
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,0 +1,47 @@
+/* === v3.8: Zero-Loss GM Screen Table & Monster Pocket Coins Panel === */
+
+/* Dense, high-readability GM Screen Table (v3.8) */
+.screen-sheet-v38{color:#111;background:#fff;font-size:9.3pt;line-height:1.32}
+.screen-sheet-v38 .screen-head h1{font:16pt/1.15 Georgia,serif;margin:0 0 2px}
+.screen-sheet-v38 .screen-head p{font-size:8.8pt;color:#444;margin:0 0 7px}
+.screen-table-v38{width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:8px;table-layout:fixed}
+.screen-table-v38 th,.screen-table-v38 td{border:1px solid #444;padding:4px 5px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.screen-table-v38 thead{background:#ececec;font-weight:700}
+.screen-table-v38 th.col-name,.screen-table-v38 td.col-name{width:17%}
+.screen-table-v38 th.col-qty,.screen-table-v38 td.col-qty{width:7%;text-align:center}
+.screen-table-v38 th.col-stats,.screen-table-v38 td.col-stats{width:16%}
+.screen-table-v38 th.col-acts,.screen-table-v38 td.col-acts{width:60%}
+.screen-table-v38 tr{break-inside:avoid;page-break-inside:avoid}
+.st-meta{font-size:7.6pt;color:#555;margin-top:2px;line-height:1.25}
+.st-attrs{font-size:7.8pt;color:#333;margin-top:3px;font-family:Consolas,"Courier New",monospace}
+.st-line{margin:0 0 3px;padding-left:6px;text-indent:-6px}
+.st-line:last-child{margin-bottom:0}
+.st-act-name{color:#111;font-weight:700}
+.st-crit{color:#7c1f14;font-weight:700}
+.st-dice{color:#111;font-weight:700}
+.st-badge{display:inline-block;font-size:7.2pt;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:0 3px;border:1px solid #888;border-radius:3px;background:#f3f3f3;color:#222;vertical-align:0.5px}
+.st-trait{color:#333;font-size:8.1pt}
+
+/* Print Preview landscape indicator */
+.print-preview-dialog.landscape-mode{width:min(1160px,calc(100vw - 24px))}
+
+/* Pocket Coins & Body Loot Panel on Step 3 */
+.pocket-loot-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.pocket-loot-controls label{flex:1;min-width:240px}
+.pocket-checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0 10px}
+.pocket-check-item{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--ink);cursor:pointer;margin:0}
+.pocket-check-item input{margin:0;flex:none}
+.pocket-check-item small{color:var(--muted);margin-left:auto;white-space:nowrap}
+.pocket-result-box{margin-top:10px;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:10px;background:var(--panel)}
+.pocket-total-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.pocket-total-row strong{font-size:16px;color:var(--ink)}
+.pocket-rows-list{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}
+.pocket-rows-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.pocket-rows-list li:last-child{border-bottom:0}
+.pocket-rolls-detail{font-size:12px;color:var(--muted);width:100%}
+.pocket-armor-rule{font-size:12px;color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+
+@media print{
+  #printSheet .screen-table-v38{font-size:8.2pt}
+  #printSheet .screen-table-v38 th,#printSheet .screen-table-v38 td{padding:3px 4px}
+}
