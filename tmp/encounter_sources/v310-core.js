@@ -185,10 +185,33 @@ function sanitizeImageSrc(raw) {
   return '';
 }
 
+let _embeddedPortraitsCache = null;
+function getEmbeddedPortraits() {
+  if (_embeddedPortraitsCache) return _embeddedPortraitsCache;
+  try {
+    const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('embedded-portraits') : null;
+    const txt = el && el.textContent ? el.textContent.trim() : '';
+    _embeddedPortraitsCache = txt && txt.startsWith('{') ? JSON.parse(txt) : {};
+  } catch {
+    _embeddedPortraitsCache = {};
+  }
+  return _embeddedPortraitsCache;
+}
+
+function resolvePortraitSrc(raw) {
+  const src = sanitizeImageSrc(raw);
+  if (!src) return '';
+  const map = getEmbeddedPortraits();
+  if (map && typeof map[src] === 'string' && map[src].startsWith('data:image/')) {
+    return map[src];
+  }
+  return src;
+}
+
 function monsterVisualHTML(m, opts = {}) {
   const size = opts.size || 'md';
   const emblem = creatureEmblemMeta(m);
-  const imgSrc = sanitizeImageSrc(m?.изображение);
+  const imgSrc = resolvePortraitSrc(m?.изображение);
   const showLabel = Boolean(opts.showLabel);
   const clickable = Boolean(opts.clickable);
   const attr = clickable ? ' data-open-showcase="1" role="button" tabindex="0" title="Открыть портрет для игроков"' : '';
@@ -211,6 +234,7 @@ if (typeof globalThis !== 'undefined') {
     CREATURE_EMBLEMS,
     creatureEmblemMeta,
     sanitizeImageSrc,
+    resolvePortraitSrc,
     monsterVisualHTML
   });
 }
@@ -219,6 +243,7 @@ if (typeof module !== 'undefined') {
     CREATURE_EMBLEMS,
     creatureEmblemMeta,
     sanitizeImageSrc,
+    resolvePortraitSrc,
     monsterVisualHTML
   });
 }

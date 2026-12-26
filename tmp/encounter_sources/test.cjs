@@ -701,6 +701,11 @@ check('v3.10–3.11 Grimoire 342 portraits linked to 353+ cards, portrait persis
   assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/custom.webp")'),true);
   assert.equal(run('state.enemies[0].monster.изображение'),'images/custom.webp');
   assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/m337.webp")'),true);
+  // Verify standalone single-file full HTML exists with embedded base64 portraits
+  const fullPath=path.join(out,'encounter-calculator-full.html');
+  assert.ok(fs.existsSync(fullPath),'Missing encounter-calculator-full.html');
+  const fullHead=fs.readFileSync(fullPath,'utf8');
+  assert.ok(fullHead.includes('"images/m337.webp":"data:image/webp;base64,'),'Full standalone HTML missing embedded m337.webp');
 });
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});

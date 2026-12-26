@@ -71,7 +71,30 @@ replaceOnce('__V310_UI__', read(path.join(src, 'v310-ui.js')));
 replaceOnce('__GUIDE_UI__', read(path.join(src, 'guide-ui.js')));
 replaceOnce('</style>', cssBundle + '</style>');
 
+const htmlBase = html;
+replaceOnce('__EMBEDDED_PORTRAITS__', '{}');
+
 fs.writeFileSync(path.join(out, 'encounter-calculator.html'), html, 'utf8');
+
+// Also build standalone single-file HTML with all Grimoire portraits embedded inline (0 folders needed!)
+const imgDir = path.join(out, 'images');
+if (fs.existsSync(imgDir)) {
+  const portraitFiles = fs.readdirSync(imgDir).filter(f => /^m\d{3}\.webp$/i.test(f)).sort();
+  if (portraitFiles.length) {
+    const portraitMap = {};
+    for (const f of portraitFiles) {
+      const b64 = fs.readFileSync(path.join(imgDir, f)).toString('base64');
+      portraitMap['images/' + f] = 'data:image/webp;base64,' + b64;
+    }
+    const token = '__EMBEDDED_PORTRAITS__';
+    const idx = htmlBase.indexOf(token);
+    assert.ok(idx >= 0, 'Missing __EMBEDDED_PORTRAITS__ token');
+    const fullHtml = htmlBase.slice(0, idx) + JSON.stringify(portraitMap) + htmlBase.slice(idx + token.length);
+    const fullOut = path.join(out, 'encounter-calculator-full.html');
+    fs.writeFileSync(fullOut, fullHtml, 'utf8');
+    console.log('FULL STANDALONE HTML OK:', portraitFiles.length, 'portraits embedded,', (fs.statSync(fullOut).size / 1024 / 1024).toFixed(2), 'MB');
+  }
+}
 
 // Check markup (exact mirror of check_encounter_markup.py)
 function checkMarkup(doc) {
