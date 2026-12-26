@@ -28,7 +28,7 @@ const itemsJs = read(path.join(src, 'items.js'))
   .replace('__CURIO_PROPERTIES__', () => read(path.join(src, 'curio-properties.json')));
 
 const cssBundle = [
-  'extra.css', 'planning.css', 'advanced.css', 'ux.css', 'choices.css', 'workflow.css', 'v34.css', 'v37.css', 'v38.css', 'v39.css'
+  'extra.css', 'planning.css', 'advanced.css', 'ux.css', 'choices.css', 'workflow.css', 'v34.css', 'v37.css', 'v38.css', 'v39.css', 'v310.css'
 ].map(f => read(path.join(src, f))).join('\n');
 
 let html = template;
@@ -46,6 +46,7 @@ replaceOnce('__V36_CORE__', read(path.join(src, 'v36-core.js')));
 replaceOnce('__V37_CORE__', read(path.join(src, 'v37-core.js')));
 replaceOnce('__V38_CORE__', read(path.join(src, 'v38-core.js')));
 replaceOnce('__V39_CORE__', read(path.join(src, 'v39-core.js')));
+replaceOnce('__V310_CORE__', read(path.join(src, 'v310-core.js')));
 replaceOnce('__GUIDE_DATA__', read(path.join(src, 'guide-data.js')));
 replaceOnce('__UI__', read(path.join(src, 'app-ui.js')));
 replaceOnce('__EXTRA__', read(path.join(src, 'app-extra.js')));
@@ -66,6 +67,7 @@ replaceOnce('__V36_UI__', read(path.join(src, 'v36-ui.js')));
 replaceOnce('__V37_UI__', read(path.join(src, 'v37-ui.js')));
 replaceOnce('__V38_UI__', read(path.join(src, 'v38-ui.js')));
 replaceOnce('__V39_UI__', read(path.join(src, 'v39-ui.js')));
+replaceOnce('__V310_UI__', read(path.join(src, 'v310-ui.js')));
 replaceOnce('__GUIDE_UI__', read(path.join(src, 'guide-ui.js')));
 replaceOnce('</style>', cssBundle + '</style>');
 
@@ -126,7 +128,7 @@ function checkMarkup(doc) {
   assert.ok((parents.targetRadios || []).includes('groupPanel'));
   assert.ok(!(parents.targetRadios || []).includes('generatorPanel'));
   assert.ok((parents.sourceChoiceList || []).includes('catalogFilters'));
-  assert.ok(doc.includes('версия 3.9'), 'Expected version 3.9 marker in HTML');
+  assert.ok(doc.includes('версия 3.10'), 'Expected version 3.10 marker in HTML');
 }
 
 checkMarkup(html);

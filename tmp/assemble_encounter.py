@@ -12,6 +12,7 @@ html=html.replace('__V36_CORE__',(src/'v36-core.js').read_text(encoding='utf-8')
 html=html.replace('__V37_CORE__',(src/'v37-core.js').read_text(encoding='utf-8'))
 html=html.replace('__V38_CORE__',(src/'v38-core.js').read_text(encoding='utf-8'))
 html=html.replace('__V39_CORE__',(src/'v39-core.js').read_text(encoding='utf-8'))
+html=html.replace('__V310_CORE__',(src/'v310-core.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_DATA__',(src/'guide-data.js').read_text(encoding='utf-8'))
 html=html.replace('__V34_UI__',(src/'v34-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V35_UI__',(src/'v35-ui.js').read_text(encoding='utf-8'))
@@ -19,6 +20,7 @@ html=html.replace('__V36_UI__',(src/'v36-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V37_UI__',(src/'v37-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V38_UI__',(src/'v38-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V39_UI__',(src/'v39-ui.js').read_text(encoding='utf-8'))
+html=html.replace('__V310_UI__',(src/'v310-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_UI__',(src/'guide-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__ITEMS_UI__',(src/'items.js').read_text(encoding='utf-8').replace('__CURIO_PROPERTIES__',(src/'curio-properties.json').read_text(encoding='utf-8')))
 html=html.replace('__GOBLIN_CITY__',(src/'goblin-city.js').read_text(encoding='utf8'))
@@ -26,12 +28,17 @@ html=html.replace('__SUPPLEMENTS__',(src/'supplements.js').read_text(encoding='u
 html=html.replace('__STATS_UI__',(src/'stats-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__COHESION_UI__',(src/'cohesion-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__SCENE_MODE__',(src/'scene-mode.js').read_text(encoding='utf-8'))
-html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+(src/'v37.css').read_text(encoding='utf-8')+(src/'v38.css').read_text(encoding='utf-8')+(src/'v39.css').read_text(encoding='utf-8')+'</style>',1)
+html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+(src/'v37.css').read_text(encoding='utf-8')+(src/'v38.css').read_text(encoding='utf-8')+(src/'v39.css').read_text(encoding='utf-8')+(src/'v310.css').read_text(encoding='utf-8')+'</style>',1)
 (out/'encounter-calculator.html').write_text(html,encoding='utf-8')
 coverage=json.loads((src/'coverage.json').read_text(encoding='utf-8'))
 sources=[x for x in coverage['sources'] if x['статблоков']]
 readme='''МЕРА ОПАСНОСТИ — КАЛЬКУЛЯТОР БОЁВ
-Версия 3.9, 26 декабря 2026
+Версия 3.10, 26 декабря 2026
+
+ЧТО НОВОГО В ВЕРСИИ 3.10
+- Визуализации существ (16 стилизованных векторных эмблем в стиле «Гримуара»): каждая из 482 карточек автоматически получает иконку-печать по своему типу (нежить, создание, демон, ангел, дракон, фея, элементаль, дух, гриб/растение, водное/земноводное, гоблиноид, великан, рой/толпа, зверь, чудовище, человек) — в бестиарии, Компендиуме, карточке существа и на печатных карточках 2×2.
+- Поддержка портретов существ: в карточке, Компендиуме и редакторе можно загрузить свою картинку (автосжатие в компактный WebP/JPEG с сохранением в браузере, CSV и резервной копии) или указать относительный путь к папке images/ рядом с HTML (например, images/cc-bed.webp) с автоматическим откатом к эмблеме, если файл не найден.
+- Режим «Показать игрокам» без спойлеров: чистое окно демонстрации портрета или эмблемы без статов, здоровья и способностей, с переключателями «Показать название» (скрывает имя для загадочных встреч), «Показать описание» (только художественный текст) и кнопкой «На весь экран».
 
 ЧТО НОВОГО В ВЕРСИИ 3.9
 - Поддержка дополнения «Странные враги: Жуткие создания» (ред. 2026, SWW 2618): в базу добавлены все 13 статблоков книги (Рой пробуждённых предметов, Огромный пробуждённый предмет, 3 обновлённых базовых блока ред. 2026 рядом с версией «Тайн» и 8 необычных пробуждённых предметов: Пробуждённый огонь, Сбивающая с толку простыня, Смертельная кровать, Летающий меч, Прожорливый сундук, Семенящий арбалет, Каменный кавалер, Водяной змей).

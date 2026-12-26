@@ -648,5 +648,55 @@ check('v3.9 Awakened Object Treasure table (k6*, p.3) rerolls missing 3 and inte
   el('ccPlaceAdd').onclick();
   assert.match(run('state.notes'),/Жуткие создания/);
 });
+check('v3.10 SVG emblems cover 100% of DB creatures across all 16 Grimoire archetypes',()=>{
+  const keys=new Set();
+  for(const m of db){
+    const meta=run('creatureEmblemMeta('+JSON.stringify(m)+')');
+    assert.ok(meta && meta.svg && meta.svg.includes('<svg'), 'Missing SVG emblem for '+m.название);
+    keys.add(meta.key);
+  }
+  for(const expected of ['undead','construct','fiend','celestial','fae','beast','monster','humanoid','goblinoid','aquatic','plant','elemental','spirit','swarm','dragon','giant']){
+    assert.ok(keys.has(expected), 'Expected emblem archetype not matched in DB: '+expected);
+  }
+  assert.equal(run('creatureEmblemMeta(db.find(m=>m.id==="cc-bed")).key'),'construct');
+  assert.equal(run('creatureEmblemMeta(db.find(m=>m.название==="Зомби")).key'),'undead');
+  assert.equal(run('creatureEmblemMeta(db.find(m=>m.название==="Гоблин-рядовой")).key'),'goblinoid');
+});
+check('v3.10 Portrait sanitizer allows safe local paths and raster data URLs while rejecting unsafe schemes',()=>{
+  assert.equal(run('sanitizeImageSrc("images/cc-bed.webp")'),'images/cc-bed.webp');
+  assert.equal(run('sanitizeImageSrc("./art/dragon_01.png")'),'./art/dragon_01.png');
+  assert.ok(run('sanitizeImageSrc("data:image/png;base64,iVBORw0KGgo=")').startsWith('data:image/png;base64,'));
+  assert.equal(run('sanitizeImageSrc("javascript:alert(1)")'),'');
+  assert.equal(run('sanitizeImageSrc("data:image/svg+xml;base64,PHN2Zz4=")'),'');
+  assert.equal(run('sanitizeImageSrc("data:text/html;base64,PGh0bWw+")'),'');
+  assert.equal(run('sanitizeImageSrc("../secret.png")'),'');
+  assert.equal(run('sanitizeImageSrc("images/a\\"onerror=alert(1).png")'),'');
+});
+check('v3.10 Portrait persistence, spoiler-free Player Showcase, and 2x2 print cards integration',()=>{
+  const bed=db.find(m=>m.id==='cc-bed');
+  run('state.enemies=[];add(db.find(m=>m.id==="cc-bed"));renderAll();');
+  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/cc-bed.webp")'),true);
+  assert.equal(run('db.find(m=>m.id==="cc-bed").изображение'),'images/cc-bed.webp');
+  assert.equal(run('state.enemies[0].monster.изображение'),'images/cc-bed.webp');
+  // Spoiler-free player showcase
+  run('openPlayerVisualShowcase(db.find(m=>m.id==="cc-bed"));');
+  assert.equal(el('playerVisualDialog').open,true);
+  assert.equal(el('pvTitle').textContent,'Смертельная кровать');
+  assert.match(el('pvArtBox').innerHTML,/images\/cc-bed\.webp/);
+  // Never leaks stats or abilities
+  assert.ok(!/Удушающий матрас|Здоровье|Защита|Сложность/.test(el('pvArtBox').innerHTML+el('pvDesc').textContent));
+  // Toggle name off -> mystery mode
+  el('pvShowName').checked=false;
+  el('pvShowName').onchange();
+  assert.equal(el('pvTitle').textContent,'Неизвестное существо');
+  el('closePlayerVisual').onclick();
+  // 2x2 print cards render visual badge/portrait
+  const cardsHtml=run('printableMonsterCards(planningSnapshot(state),false)');
+  assert.match(cardsHtml,/pcc-head-vis/);
+  assert.match(cardsHtml,/images\/cc-bed\.webp/);
+  // Clean up portrait for clean DB state
+  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"")'),true);
+  assert.equal(run('Boolean(db.find(m=>m.id==="cc-bed").изображение)'),false);
+});
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});

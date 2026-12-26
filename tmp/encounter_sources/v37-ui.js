@@ -249,9 +249,11 @@
     const statsHtml = ['защита', 'здоровье', 'сила', 'ловкость', 'интеллект', 'воля', 'размер', 'скорость']
       .map(k => '<div class="stat"><span>' + esc(k) + '</span><b>' + esc(m[k] || '-') + '</b></div>').join('');
 
+    const visHtml = typeof monsterVisualHTML === 'function' ? monsterVisualHTML(m, { size: 'md', clickable: true }) : '';
     box.innerHTML =
-      '<div class="comp-detail-head">' +
-        '<div>' +
+      '<div class="comp-detail-head comp-head-with-vis">' +
+        visHtml +
+        '<div style="min-width:0;flex:1">' +
           '<span class="tag">' + esc(m.дескрипторы || 'Существо') + ' · сложность ' + (m.сложность === '' ? 'не указана' : num(m.сложность)) + '</span>' +
           '<h2>' + esc(m.название) + '</h2>' +
           '<p class="hint" style="margin:0">' + esc(srcText) + '</p>' +
@@ -264,6 +266,8 @@
       '</div>' +
       '<div class="comp-detail-actions">' +
         '<button class="small primary" type="button" data-comp-act="add">' + (inSceneCount ? '+ Ещё в сцену (уже ×' + inSceneCount + ')' : '+ Добавить в сцену') + '</button>' +
+        '<button class="small" type="button" data-comp-act="show-players">Показать игрокам</button>' +
+        '<button class="small" type="button" data-comp-act="set-portrait">Портрет</button>' +
         (typeof isAwakenedObject === 'function' && isAwakenedObject(m) ? '<button class="small" type="button" data-comp-act="awakened-cfg">Настроить облик / Тяжёлый режим</button>' : '') +
         '<button class="small" type="button" data-comp-act="ally">+ Союзник</button>' +
         '<button class="small" type="button" data-comp-act="third">+ 3-я сторона</button>' +
@@ -288,9 +292,10 @@
       const active = m.id === compSelectedId;
       const qty = waveCounts.get(m.id) || 0;
       const sub = [m.дескрипторы, m.защита ? 'Защ ' + m.защита : '', m.здоровье ? 'Зд ' + m.здоровье : ''].filter(Boolean).join(' · ');
+      const miniVis = typeof monsterVisualHTML === 'function' ? monsterVisualHTML(m, { size: 'xs' }) : '';
       return '<div class="comp-row' + (active ? ' active' : '') + '" data-comp-select="' + esc(m.id) + '" role="option" aria-selected="' + active + '" tabindex="0">' +
         '<span class="comp-row-cr" title="Сложность">' + (m.сложность === '' ? '?' : num(m.сложность)) + '</span>' +
-        '<div style="min-width:0"><div class="comp-row-name">' + esc(m.название) + (qty ? ' <span class="tag">×' + qty + '</span>' : '') + '</div><div class="comp-row-sub">' + esc(sub) + '</div></div>' +
+        '<div style="min-width:0"><div class="cat-name-with-vis">' + miniVis + '<div class="comp-row-name">' + esc(m.название) + (qty ? ' <span class="tag">×' + qty + '</span>' : '') + '</div></div><div class="comp-row-sub">' + esc(sub) + '</div></div>' +
         '<button class="small icon" type="button" data-comp-quick-add="' + esc(m.id) + '" aria-label="Добавить ' + esc(m.название) + ' в сцену" title="Добавить в сцену">+</button>' +
       '</div>';
     }).join('') || '<div class="empty">По этим фильтрам существа не найдены.</div>';
@@ -313,6 +318,7 @@
     renderCompendium();
   }
   globalThis.openInCompendium = window.openInCompendium = openInCompendium;
+  globalThis.renderCompendium = window.renderCompendium = renderCompendium;
 
   function resetCompendiumFilters(rerender = true){
     for (const id of ['compSearch', 'compSource', 'compType', 'compBiome', 'compRole', 'compRisk', 'compMinCost', 'compMaxCost']) $(id).value = '';
@@ -415,6 +421,12 @@
       }
       return;
     }
+    const showcaseEl = e.target?.closest?.('[data-open-showcase]');
+    if (showcaseEl) {
+      const cur = db.find(x => x.id === compSelectedId);
+      if (cur && typeof openPlayerVisualShowcase === 'function') openPlayerVisualShowcase(cur);
+      return;
+    }
     const act = e.target?.closest?.('[data-comp-act]');
     if (!act) return;
     const m = db.find(x => x.id === compSelectedId);
@@ -423,6 +435,10 @@
     if (kind === 'add') {
       add(m);
       renderCompendium();
+    } else if (kind === 'show-players') {
+      if (typeof openPlayerVisualShowcase === 'function') openPlayerVisualShowcase(m);
+    } else if (kind === 'set-portrait') {
+      if (typeof openPortraitPicker === 'function') openPortraitPicker(m);
     } else if (kind === 'ally' || kind === 'third') {
       selected = m;
       if (kind === 'ally') $('cardAddAlly').onclick();
