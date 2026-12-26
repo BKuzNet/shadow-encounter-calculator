@@ -128,7 +128,7 @@ function checkMarkup(doc) {
   assert.ok((parents.targetRadios || []).includes('groupPanel'));
   assert.ok(!(parents.targetRadios || []).includes('generatorPanel'));
   assert.ok((parents.sourceChoiceList || []).includes('catalogFilters'));
-  assert.ok(doc.includes('версия 3.10'), 'Expected version 3.10 marker in HTML');
+  assert.ok(doc.includes('версия 3.11'), 'Expected version 3.11 marker in HTML');
 }
 
 checkMarkup(html);
@@ -175,24 +175,38 @@ try {
   foreach ($name in @('encounter-calculator.html', 'monsters.csv', 'README.txt')) {
     [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $outDir $name), $name, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
   }
+  $imgDir = Join-Path $outDir 'images'
+  if (Test-Path -LiteralPath $imgDir) {
+    foreach ($f in (Get-ChildItem -LiteralPath $imgDir -File -Filter '*.webp' | Sort-Object Name)) {
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, ('images/' + $f.Name), [System.IO.Compression.CompressionLevel]::NoCompression) | Out-Null
+    }
+  }
 } finally {
   $zip.Dispose()
 }
 $verify = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+$verifyEntries = 0
 try {
+  $verifyEntries = $verify.Entries.Count
   foreach ($entry in $verify.Entries) {
-    $ms = New-Object System.IO.MemoryStream
-    $s = $entry.Open()
-    $s.CopyTo($ms); $s.Dispose()
-    $disk = [System.IO.File]::ReadAllBytes((Join-Path $outDir $entry.FullName))
-    $arc = $ms.ToArray(); $ms.Dispose()
-    if ($disk.Length -ne $arc.Length) { throw "Size mismatch for $($entry.FullName)" }
-    for ($i = 0; $i -lt $disk.Length; $i++) { if ($disk[$i] -ne $arc[$i]) { throw "Byte mismatch for $($entry.FullName)" } }
+    $rel = $entry.FullName -replace '/', '\\'
+    $diskPath = Join-Path $outDir $rel
+    if (-not (Test-Path -LiteralPath $diskPath)) { throw "Missing on disk: $rel" }
+    $diskInfo = Get-Item -LiteralPath $diskPath
+    if ($diskInfo.Length -ne $entry.Length) { throw "Size mismatch for $($entry.FullName)" }
+    if ($entry.FullName -notlike 'images/*') {
+      $ms = New-Object System.IO.MemoryStream
+      $s = $entry.Open()
+      $s.CopyTo($ms); $s.Dispose()
+      $disk = [System.IO.File]::ReadAllBytes($diskPath)
+      $arc = $ms.ToArray(); $ms.Dispose()
+      for ($i = 0; $i -lt $disk.Length; $i++) { if ($disk[$i] -ne $arc[$i]) { throw "Byte mismatch for $($entry.FullName)" } }
+    }
   }
 } finally {
   $verify.Dispose()
 }
-Write-Output ("ZIP OK: " + (Get-Item -LiteralPath $zipPath).Length + " bytes")
+Write-Output ("ZIP OK: " + (Get-Item -LiteralPath $zipPath).Length + " bytes (" + $verifyEntries + ")")
 `;
 const zipOut = execFileSync('powershell', ['-NoProfile', '-Command', psScript], { encoding: 'utf8' });
 console.log(zipOut.trim());

@@ -672,31 +672,35 @@ check('v3.10 Portrait sanitizer allows safe local paths and raster data URLs whi
   assert.equal(run('sanitizeImageSrc("../secret.png")'),'');
   assert.equal(run('sanitizeImageSrc("images/a\\"onerror=alert(1).png")'),'');
 });
-check('v3.10 Portrait persistence, spoiler-free Player Showcase, and 2x2 print cards integration',()=>{
+check('v3.10–3.11 Grimoire 342 portraits linked to 353+ cards, portrait persistence, spoiler-free Player Showcase, and 2x2 print cards',()=>{
+  const linked=db.filter(m=>m.изображение&&/^images\/m\d{3}\.webp$/.test(m.изображение));
+  assert.ok(linked.length>=350,'Expected >=350 linked Grimoire portraits, got '+linked.length);
+  const secretsLinked=db.filter(m=>m.источник==='Тайны Странного волшебника'&&/^images\/m\d{3}\.webp$/.test(m.изображение));
+  assert.equal(secretsLinked.length,332);
+  const ccLinked=db.filter(m=>/Жуткие создания/i.test(m.источник)&&/^images\/m\d{3}\.webp$/.test(m.изображение));
+  assert.equal(ccLinked.length,13);
   const bed=db.find(m=>m.id==='cc-bed');
+  assert.equal(bed.изображение,'images/m337.webp');
   run('state.enemies=[];add(db.find(m=>m.id==="cc-bed"));renderAll();');
-  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/cc-bed.webp")'),true);
-  assert.equal(run('db.find(m=>m.id==="cc-bed").изображение'),'images/cc-bed.webp');
-  assert.equal(run('state.enemies[0].monster.изображение'),'images/cc-bed.webp');
-  // Spoiler-free player showcase
+  // Spoiler-free player showcase shows Grimoire portrait without leaking stats
   run('openPlayerVisualShowcase(db.find(m=>m.id==="cc-bed"));');
   assert.equal(el('playerVisualDialog').open,true);
   assert.equal(el('pvTitle').textContent,'Смертельная кровать');
-  assert.match(el('pvArtBox').innerHTML,/images\/cc-bed\.webp/);
-  // Never leaks stats or abilities
+  assert.match(el('pvArtBox').innerHTML,/images\/m337\.webp/);
   assert.ok(!/Удушающий матрас|Здоровье|Защита|Сложность/.test(el('pvArtBox').innerHTML+el('pvDesc').textContent));
   // Toggle name off -> mystery mode
   el('pvShowName').checked=false;
   el('pvShowName').onchange();
   assert.equal(el('pvTitle').textContent,'Неизвестное существо');
   el('closePlayerVisual').onclick();
-  // 2x2 print cards render visual badge/portrait
+  // 2x2 print cards render visual portrait
   const cardsHtml=run('printableMonsterCards(planningSnapshot(state),false)');
   assert.match(cardsHtml,/pcc-head-vis/);
-  assert.match(cardsHtml,/images\/cc-bed\.webp/);
-  // Clean up portrait for clean DB state
-  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"")'),true);
-  assert.equal(run('Boolean(db.find(m=>m.id==="cc-bed").изображение)'),false);
+  assert.match(cardsHtml,/images\/m337\.webp/);
+  // Custom override + restore
+  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/custom.webp")'),true);
+  assert.equal(run('state.enemies[0].monster.изображение'),'images/custom.webp');
+  assert.equal(run('applyMonsterPortrait(db.find(m=>m.id==="cc-bed"),"images/m337.webp")'),true);
 });
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});
