@@ -11,12 +11,14 @@ html=html.replace('__V35_CORE__',(src/'v35-core.js').read_text(encoding='utf-8')
 html=html.replace('__V36_CORE__',(src/'v36-core.js').read_text(encoding='utf-8'))
 html=html.replace('__V37_CORE__',(src/'v37-core.js').read_text(encoding='utf-8'))
 html=html.replace('__V38_CORE__',(src/'v38-core.js').read_text(encoding='utf-8'))
+html=html.replace('__V39_CORE__',(src/'v39-core.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_DATA__',(src/'guide-data.js').read_text(encoding='utf-8'))
 html=html.replace('__V34_UI__',(src/'v34-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V35_UI__',(src/'v35-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V36_UI__',(src/'v36-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V37_UI__',(src/'v37-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__V38_UI__',(src/'v38-ui.js').read_text(encoding='utf-8'))
+html=html.replace('__V39_UI__',(src/'v39-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__GUIDE_UI__',(src/'guide-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__ITEMS_UI__',(src/'items.js').read_text(encoding='utf-8').replace('__CURIO_PROPERTIES__',(src/'curio-properties.json').read_text(encoding='utf-8')))
 html=html.replace('__GOBLIN_CITY__',(src/'goblin-city.js').read_text(encoding='utf8'))
@@ -24,12 +26,20 @@ html=html.replace('__SUPPLEMENTS__',(src/'supplements.js').read_text(encoding='u
 html=html.replace('__STATS_UI__',(src/'stats-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__COHESION_UI__',(src/'cohesion-ui.js').read_text(encoding='utf-8'))
 html=html.replace('__SCENE_MODE__',(src/'scene-mode.js').read_text(encoding='utf-8'))
-html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+(src/'v37.css').read_text(encoding='utf-8')+(src/'v38.css').read_text(encoding='utf-8')+'</style>',1)
+html=html.replace('</style>',(src/'extra.css').read_text(encoding='utf-8')+(src/'planning.css').read_text(encoding='utf-8')+(src/'advanced.css').read_text(encoding='utf-8')+(src/'ux.css').read_text(encoding='utf-8')+(src/'choices.css').read_text(encoding='utf-8')+(src/'workflow.css').read_text(encoding='utf-8')+(src/'v34.css').read_text(encoding='utf-8')+(src/'v37.css').read_text(encoding='utf-8')+(src/'v38.css').read_text(encoding='utf-8')+(src/'v39.css').read_text(encoding='utf-8')+'</style>',1)
 (out/'encounter-calculator.html').write_text(html,encoding='utf-8')
 coverage=json.loads((src/'coverage.json').read_text(encoding='utf-8'))
 sources=[x for x in coverage['sources'] if x['статблоков']]
 readme='''МЕРА ОПАСНОСТИ — КАЛЬКУЛЯТОР БОЁВ
-Версия 3.8, 25 декабря 2026
+Версия 3.9, 26 декабря 2026
+
+ЧТО НОВОГО В ВЕРСИИ 3.9
+- Поддержка дополнения «Странные враги: Жуткие создания» (ред. 2026, SWW 2618): в базу добавлены все 13 статблоков книги (Рой пробуждённых предметов, Огромный пробуждённый предмет, 3 обновлённых базовых блока ред. 2026 рядом с версией «Тайн» и 8 необычных пробуждённых предметов: Пробуждённый огонь, Сбивающая с толку простыня, Смертельная кровать, Летающий меч, Прожорливый сундук, Семенящий арбалет, Каменный кавалер, Водяной змей).
+- Интерактивный конструктор пробуждённых предметов (в карточке существа, на шаге 2 и из Компендиума): 5 официальных обликов настройки (Хрупкий, Металлический с автопересчётом Защиты −5 / Здоровья +20% / Скорости −2, Множество конечностей, Душащий, На колёсах с Скорость +2 и Неуловимый) и 3 усиления «Тяжёлого режима» (На самом видном месте, Неумолимый натиск, Неожиданная сборка) с живым предпросмотром изменённых статов и полным попаданием в печать, таблицу ширмы и карточки.
+- Расширен автоподбор группы «Пробуждённые предметы» на все 13 существ книги.
+- Официальная таблица «Сокровища пробуждённого предмета» (к6*, с. 3) встроена в блок «Добыча с тел» на шаге 3: автоопределение пробуждённых предметов, точные броски 1/2/4/5/6 (автопереброс пропущенной в оригинале 3 с пояснением) и вывод в памятку, таблицу ширмы и Markdown.
+- Быстрый выбор 7 книжных локаций встречи из «Жутких созданий» (с. 3) на шаге 1 с добавлением завязки в заметки сцены.
+- Вычищен артефакт PDF-склейки («ОСТЕОМАНТИЯ») у Малого оживлённого скелета из «Костей».
 
 ЧТО НОВОГО В ВЕРСИИ 3.8
 - Полная переработка «Таблицы для ширмы (1 лист)»: убрана обрезка атак до первой строки. Теперь таблица в компактном, но полном виде показывает ВСЕ атаки каждого существа с новой строки, точный урон, критические эффекты (выделены жирным), реакции, конец раунда, ключевые свойства/иммунитеты и модификаторы С/Л/И/В. По умолчанию открывается в альбомной ориентации (Landscape A4) с переключателем прямо в предпросмотре.

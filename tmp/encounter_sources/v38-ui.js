@@ -168,7 +168,8 @@
     pocketChecks = nextMap;
     list.innerHTML = state.enemies.map((e, i) => {
       const checked = pocketChecks.get(i);
-      const costStr = e.monster.сложность === '' ? '?' : 'Сл ' + num(e.monster.сложность);
+      const isAwak = typeof isAwakenedObject === 'function' && isAwakenedObject(e.monster);
+      const costStr = (e.monster.сложность === '' ? '?' : 'Сл ' + num(e.monster.сложность)) + (isAwak ? ' · к6* Жуткие' : '');
       return '<label class="pocket-check-item"><input type="checkbox" data-pocket-idx="' + i + '" ' + (checked ? 'checked' : '') + '><span>' + esc(enemyDisplayName(e)) + ' × ' + e.count + '</span><small>' + esc(costStr) + '</small></label>';
     }).join('');
   }
@@ -190,12 +191,14 @@
         '<div class="pocket-total-row"><span>Итого со сцены' + (attached ? ' <span class="tag">прикреплено к печати</span>' : '') + ':</span><strong>' + esc(shown.totalText) + '</strong></div>' +
         '<ul class="pocket-rows-list">' +
           shown.rows.map(r => {
-            const perText = r.perEnemyCp.length
-              ? 'По каждому: ' + r.perEnemyCp.map((cp, idx) => {
-                  const unit = r.difficulty > 4 && shown.mode === 'extended' ? (cp / 10) + ' см' : cp + ' мм';
-                  return unit + ' (к6=' + (r.rolls[idx] || '?') + ')';
-                }).join(', ')
-              : '';
+            const perText = Array.isArray(r.rollLabels) && r.rollLabels.length
+              ? 'По каждому: ' + r.rollLabels.join(', ')
+              : (r.perEnemyCp.length
+                ? 'По каждому: ' + r.perEnemyCp.map((cp, idx) => {
+                    const unit = r.difficulty > 4 && shown.mode === 'extended' ? (cp / 10) + ' см' : cp + ' мм';
+                    return unit + ' (к6=' + (r.rolls[idx] || '?') + ')';
+                  }).join(', ')
+                : '');
             return '<li><b>' + esc(r.name) + ' × ' + r.count + '</b><span><b>' + esc(r.coinsText) + '</b></span><div class="pocket-rolls-detail">' + esc(r.note) + (perText ? ' · ' + esc(perText) : '') + '</div></li>';
           }).join('') +
         '</ul>' +

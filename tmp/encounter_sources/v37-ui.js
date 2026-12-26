@@ -264,6 +264,7 @@
       '</div>' +
       '<div class="comp-detail-actions">' +
         '<button class="small primary" type="button" data-comp-act="add">' + (inSceneCount ? '+ Ещё в сцену (уже ×' + inSceneCount + ')' : '+ Добавить в сцену') + '</button>' +
+        (typeof isAwakenedObject === 'function' && isAwakenedObject(m) ? '<button class="small" type="button" data-comp-act="awakened-cfg">Настроить облик / Тяжёлый режим</button>' : '') +
         '<button class="small" type="button" data-comp-act="ally">+ Союзник</button>' +
         '<button class="small" type="button" data-comp-act="third">+ 3-я сторона</button>' +
         '<button class="small" type="button" data-comp-act="print">Печать карточки</button>' +
@@ -437,6 +438,8 @@
           toast('Статблок подготовлен: ' + m.название);
         }
       } catch { toast('Скопировать не удалось.'); }
+    } else if (kind === 'awakened-cfg') {
+      openCard(m);
     } else if (kind === 'edit') {
       openEditor(m);
     }

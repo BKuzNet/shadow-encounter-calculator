@@ -584,5 +584,69 @@ check('v3.8 Monster Pocket Coins uses exact Menagerie p.16 formula (Difficulty+1
   const mdText=run('sceneToMarkdown(planningSnapshot(state))');
   assert.match(mdText,/Добыча с тел/);
 });
+check('v3.9 Creepy Creations adds all 13 cards alongside Secrets originals and cleans skeleton bleed',()=>{
+  const cc=db.filter(m=>m.источник==='Странные враги — Жуткие создания');
+  assert.equal(cc.length,13);
+  const secretsAwakened=db.filter(m=>m.источник==='Тайны Странного волшебника'&&/пробуждённый предмет/i.test(m.название));
+  assert.equal(secretsAwakened.length,3);
+  const crossbow=cc.find(m=>m.id==='cc-crossbow');
+  assert.ok(crossbow && /Дальняя атака\*/.test(crossbow.действия));
+  const skel=db.find(m=>m.id==='m-c78c7badacbf');
+  assert.ok(skel && !/ОСТЕОМАНТИЯ/i.test(skel.невосприимчивость+skel.свойства+skel.полный_статблок));
+});
+check('v3.9 Awakened Object configurator applies Metallic/Wheeled/Fragile/Limbs/Smothering + Hard Mode accurately',()=>{
+  const large=db.find(m=>m.id==='cc-large');
+  assert.ok(large);
+  const metalWheel=run('buildCustomizedAwakenedObject('+JSON.stringify(large)+',{forms:["metallic","wheeled","limbs"],hardMode:["plainSight","relentless","reassembly"]})');
+  assert.equal(metalWheel.защита,'3'); // 8 - 5 = 3
+  assert.equal(metalWheel.здоровье,'48'); // 40 * 1.2 = 48
+  assert.match(metalWheel.скорость,/^5 \(Неуловимый/); // 5 - 2 + 2 = 5 + Неуловимый
+  assert.match(metalWheel.свойства,/Тяжеловесный боец/);
+  assert.match(metalWheel.свойства,/Неожиданная сборка/);
+  assert.match(metalWheel.действия,/Хлещущие конечности/);
+  assert.match(metalWheel.название,/Металлический.*Множество конечностей.*На колёсах.*Тяжёлый режим/);
+  // Unusual objects only allow Hard Mode, not base forms
+  const bed=db.find(m=>m.id==='cc-bed');
+  const bedHard=run('buildCustomizedAwakenedObject('+JSON.stringify(bed)+',{forms:["metallic"],hardMode:["relentless"]})');
+  assert.equal(bedHard.защита,bed.защита);
+  assert.match(bedHard.свойства,/Неумолимый натиск/);
+  // Modal live update & add to scene
+  run('openCard(db.find(m=>m.id==="cc-medium"));');
+  assert.equal(el('awakenedConfigurator').hidden,false);
+  el('awakenedConfigurator').onchange({target:{dataset:{ccCardForm:'metallic'},checked:true}});
+  assert.match(el('cardName').textContent,/Металлический/);
+  assert.match(el('cardStats').innerHTML,/>5</); // 10 - 5
+  assert.match(el('cardStats').innerHTML,/>12</); // 10 * 1.2
+  run('state.enemies=[];');
+  el('cardAdd').onclick();
+  assert.equal(run('state.enemies.length'),1);
+  assert.match(run('state.enemies[0].monster.название'),/Металлический/);
+});
+check('v3.9 Cohesion family groups all 13 Creepy Creations together with legacy awakened objects',()=>{
+  const bed=db.find(m=>m.id==='cc-bed');
+  const sword=db.find(m=>m.id==='cc-sword');
+  const swarm=db.find(m=>m.id==='cc-swarm');
+  const oldSmall=db.find(m=>m.id==='m-9db4f3b514fc');
+  const res=run('compositionCohesion([{monster:'+JSON.stringify(bed)+',count:1},{monster:'+JSON.stringify(sword)+',count:1},{monster:'+JSON.stringify(swarm)+',count:1},{monster:'+JSON.stringify(oldSmall)+',count:2}])');
+  assert.equal(res.ok,true);
+  assert.equal(res.key,'awakened-objects');
+});
+check('v3.9 Awakened Object Treasure table (k6*, p.3) rerolls missing 3 and integrates with Pocket Coins & locations',()=>{
+  const seq=[3,5,2,4,6];let ptr=0;
+  const r1=run('(()=>{const seq=[3,5,2,4,6];let i=0;return rollAwakenedObjectTreasure(()=>seq[i++]);})()');
+  assert.equal(r1.rerolledFrom3,true);
+  assert.equal(r1.tableRoll,5);
+  assert.equal(r1.diceCount,3);
+  assert.equal(r1.copper,12); // 2 + 4 + 6 = 12 cp
+  const chest=db.find(m=>m.id==='cc-chest');
+  assert.equal(run('likelyCarriesCoins('+JSON.stringify(chest)+')'),true);
+  const rolled=run('(()=>{const seq=[6,5,5,5,5,5,5];let i=0;return rollScenePocketCoins([{monster:'+JSON.stringify(chest)+',count:1}],{roll:()=>seq[i++]});})()');
+  assert.equal(rolled.totalCopper,30);
+  assert.match(rolled.rows[0].note,/Жуткие создания/);
+  // Step 1 location picker adds hook to notes
+  run('state.notes="";$("notes").value="";');
+  el('ccPlaceAdd').onclick();
+  assert.match(run('state.notes'),/Жуткие создания/);
+});
 console.log('VERIFIED '+checks+' checks; '+db.length+' creature cards');
 })().catch(err=>{console.error(err);process.exitCode=1;});
